@@ -1,0 +1,52 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Trouver le projet Android
+        id: project
+        run: |
+          if [ -f settings.gradle.kts ]; then
+            echo "dir=." >> $GITHUB_OUTPUT
+          elif [ -f GOLD_BITCOIN_AI_PRO_v03/settings.gradle.kts ]; then
+            echo "dir=GOLD_BITCOIN_AI_PRO_v03" >> $GITHUB_OUTPUT
+          else
+            echo "Projet Android introuvable"
+            exit 1
+          fi
+
+      - name: Compiler APK
+        run: |
+          cd "${{ steps.project.outputs.dir }}"
+          gradle --no-daemon assembleDebug
+
+      - name: Recuperer APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOLD-BITCOIN-AI-PRO-APK
+          path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
