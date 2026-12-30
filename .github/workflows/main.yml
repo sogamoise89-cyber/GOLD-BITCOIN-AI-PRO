@@ -13,8 +13,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Recuperer le projet
-        uses: actions/checkout@v4
+      - name: - name: Recuperer le projet
+  uses: actions/checkout@v4
+  with:
+    ref: main
+        uses: 
 
       - name: Installer Java
         uses: actions/setup-java@v4
